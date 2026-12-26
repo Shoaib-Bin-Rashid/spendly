@@ -1,5 +1,7 @@
-export function homeLayout(width:number,height:number,multiple:boolean,extraReserved=0){
-  const wide=width>=880||(width>=640&&height<560);
+// twoColumn: the caller always renders overview and keypad side by side (the
+// web desktop shell), so both columns must fit in `width` at every width.
+export function homeLayout(width:number,height:number,multiple:boolean,extraReserved=0,twoColumn=false){
+  const wide=twoColumn||width>=880||(width>=640&&height<560);
   const column=Math.floor((width-64)/2);
   const body=Math.min(wide?column:width-32,440);
   const pad=wide?Math.min(column,364):body;
