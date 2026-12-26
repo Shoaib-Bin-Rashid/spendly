@@ -234,7 +234,8 @@ function Calculator() {
     contentWidth,
     inDesktopShell ? height - inset.top - inset.bottom : rawH,
     wallets.length > 1,
-    (showQuickCategories !== false ? 34 : 0)+(hasFixedReserves?16:0)
+    (showQuickCategories !== false ? 34 : 0)+(hasFixedReserves?16:0),
+    inDesktopShell
   );
   const recentTxs = useMemo(() => {
     if (!inDesktopShell || !w) return [];

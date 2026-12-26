@@ -39,22 +39,41 @@ def journey(browser):
         expect(balance).to_have_text('Tk 3,000')
         page.keyboard.type('350+300+300+40')
         expect(page.get_by_test_id('result')).to_have_text('Tk 990')
+        # Enter is the keyboard shortcut for Spend: 3,000 - 990 must be stored.
         page.keyboard.press('Enter')
+        expect(balance).to_have_text('Tk 2,010')
+        # Undo must act on the receipt of this entry, not the earlier 250 one.
+        receipt=page.get_by_test_id('receipt')
+        expect(receipt).to_contain_text('990')
+        tap('Undo')
         expect(balance).to_have_text('Tk 3,000')
-        expect(page.get_by_test_id('receipt')).to_have_count(0,timeout=15000)
+        expect(receipt).to_have_count(0,timeout=15000)
         for width,height in [(360,640),(375,667),(844,390),(390,844),(412,915),(768,1024),(1024,768),(1440,900)]:
             page.set_viewport_size({'width':width,'height':height})
             expect(page.get_by_test_id('key-Spend')).to_be_in_viewport(ratio=0.99)
             shot(str(width))
         page.set_viewport_size({'width':412,'height':915})
-        tap('More')
+        # The Menu button opens the menu sheet.
+        page.get_by_test_id('nav-Menu').click()
         shot('more')
         page.get_by_label('Close',exact=True).first.click()
-        key('Note')
+        # The More chip opens the details sheet, which holds the note field.
+        for n in '10': key(n)
+        expression=page.get_by_test_id('expression')
+        expect(expression).to_have_text('10')
+        page.get_by_label('More categories',exact=True).click()
+        note=page.get_by_label('Note',exact=True)
+        note.fill('smoke note')
+        # Enter inside the note field must not post the draft amount.
+        note.press('Enter')
         shot('details')
         page.get_by_label('Close',exact=True).first.click()
+        # If that Enter had posted 10, the draft would be empty here and the
+        # balance below would be 2,990 instead of 2,900.
+        key('0')
+        expect(expression).to_have_text('100')
         key('Spend')
-        expect(balance).to_have_text('Tk 2,010')
+        expect(balance).to_have_text('Tk 2,900')
         tap('Undo')
         expect(balance).to_have_text('Tk 3,000')
         page.wait_for_function('navigator.serviceWorker.controller !== null', timeout=15000)
